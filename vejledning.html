@@ -1,0 +1,2953 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mit FOF – Vejledning for Undervisere</title>
+  <style>
+    /* ════════════════════════════════════════════════════════════════
+       BRANDING KONFIGURATION
+       Ret disse værdier for at opdatere farver og skrifttype.
+       Logo: læg filen  assets/logo.png  (eller .svg) i samme mappe.
+    ════════════════════════════════════════════════════════════════ */
+    :root {
+      /* Primærfarver */
+      --fof-teal:      #3a8a82;   /* Hovedfarve – header, knapper, accenter */
+      --fof-teal-dark: #2c6e68;   /* Mørkere variant til hover/fokus        */
+      --fof-salmon:    #e8917e;   /* Accent – FOF-logo cirkel               */
+
+      /* Baggrund & overflader */
+      --fof-bg:        #f0f4f9;   /* Sidebaggrund – kølig blå-grå           */
+      --fof-white:     #ffffff;   /* Sektionskort                           */
+
+      /* Tekst */
+      --fof-text:      #1e2535;   /* Brødtekst – mørk navy                  */
+      --fof-muted:     #8893a8;   /* Sekundær / dæmpet tekst – blå-grå      */
+      --fof-border:    #dde4f0;   /* Kanter / separatorer – blå-tonet       */
+
+      /* Layout */
+      --sidebar-w:     260px;
+      --header-h:      64px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--fof-bg);
+      color: var(--fof-text);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    /* ── Header ────────────────────────────────────────────────────── */
+    .site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: var(--fof-teal);
+      color: var(--fof-white);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 0 24px;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+
+    .site-header .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    /* Logo: <img> bruger assets/logo.png; SVG vises som fallback */
+    .site-header .logo img  { height: 36px; width: auto; }
+    .site-header .logo svg  { width: 52px; height: 30px; }
+    .site-header .logo img + svg { display: none; } /* skjul SVG når img virker */
+
+    .site-header .logo-text {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.85);
+      white-space: nowrap;
+    }
+
+    .site-header h1 {
+      font-size: 1rem;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--fof-white);
+    }
+
+    /* ── Header controls (søgning + view-knapper) ──────────────────── */
+    .header-controls {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .view-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(255,255,255,0.45);
+      background: transparent;
+      color: var(--fof-white);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .view-btn:hover { background: rgba(255,255,255,0.15); }
+    .view-btn.active {
+      background: rgba(255,255,255,0.22);
+      border-color: rgba(255,255,255,0.75);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .search-wrap input {
+      width: 240px;
+      padding: 8px 36px 8px 14px;
+      border: none;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.18);
+      color: var(--fof-white);
+      font-size: 0.9rem;
+      outline: none;
+      transition: background 0.2s;
+    }
+    .search-wrap input::placeholder { color: rgba(255,255,255,0.65); }
+    .search-wrap input:focus { background: rgba(255,255,255,0.28); }
+
+    .search-wrap .search-icon {
+      position: absolute;
+      right: 10px; top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    /* ── Layout ────────────────────────────────────────────────────── */
+    .layout {
+      display: flex;
+      padding-top: var(--header-h);
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ───────────────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      position: fixed;
+      top: var(--header-h);
+      bottom: 0;
+      left: 0;
+      overflow-y: auto;
+      background: var(--fof-white);
+      border-right: 1px solid var(--fof-border);
+      padding: 28px 0 40px;
+    }
+
+    .sidebar-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--fof-muted);
+      padding: 0 20px 12px;
+    }
+
+    .toc-list { list-style: none; }
+
+    /* Auto-number top-level TOC entries to match section headings */
+    #toc { counter-reset: toc-section; }
+    #toc > li { counter-increment: toc-section; }
+    #toc > li > .toc-group-header > a::before {
+      content: counter(toc-section) ". ";
+      opacity: 0.55;
+      font-weight: 400;
+    }
+
+    .toc-list li a {
+      display: block;
+      padding: 7px 20px;
+      font-size: 0.88rem;
+      color: var(--fof-text);
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .toc-list li a:hover {
+      background: var(--fof-bg);
+      color: var(--fof-teal);
+    }
+    .toc-list li a.active {
+      border-left-color: var(--fof-teal);
+      color: var(--fof-teal);
+      font-weight: 600;
+      background: #e6ecf8;
+    }
+
+    .toc-list .toc-sub a {
+      padding-left: 36px;
+      font-size: 0.83rem;
+      color: var(--fof-muted);
+    }
+    .toc-list .toc-sub a:hover { color: var(--fof-teal); }
+
+    /* ── Collapsible TOC-grupper ────────────────────────────────── */
+    .toc-group-header {
+      display: flex;
+      align-items: stretch;
+    }
+    .toc-group-header > a { flex: 1; }
+
+    .toc-toggle {
+      flex-shrink: 0;
+      width: 30px;
+      border: none;
+      background: transparent;
+      color: var(--fof-muted);
+      cursor: pointer;
+      font-size: 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border-radius: 0 4px 4px 0;
+      transition: color 0.15s, background 0.15s;
+      margin-right: 4px;
+    }
+    .toc-toggle:hover { color: var(--fof-teal); background: var(--fof-bg); }
+    .toc-toggle::before { content: '\25B6'; display: block; transition: transform 0.2s; }
+    .toc-group.open > .toc-group-header > .toc-toggle { color: var(--fof-teal); }
+    .toc-group.open > .toc-group-header > .toc-toggle::before { transform: rotate(90deg); }
+
+    .toc-sub-list {
+      list-style: none;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease;
+    }
+    .toc-group.open > .toc-sub-list { max-height: 600px; }
+
+    /* Fremhæv forældrelinket når et under-emne er aktivt */
+    .toc-group.has-active-child > .toc-group-header > a {
+      color: var(--fof-teal);
+    }
+
+    /* No-results banner */
+    #no-results {
+      display: none;
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--fof-muted);
+      font-size: 0.95rem;
+    }
+
+    /* ── Main content ──────────────────────────────────────────────── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 48px 40px 80px;
+      max-width: 900px;
+      /* CSS counter: auto-numbers every .guide-section */
+      counter-reset: section-count;
+    }
+
+    /* ── Section ───────────────────────────────────────────────────── */
+    .guide-section {
+      background: var(--fof-white);
+      border-radius: 10px;
+      border: 1px solid var(--fof-border);
+      padding: 36px 40px;
+      margin-bottom: 32px;
+      counter-increment: section-count;
+    }
+
+    .guide-section .section-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--fof-teal);
+      background: #edf5f4;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .guide-section h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--fof-text);
+      margin-bottom: 6px;
+    }
+    /* Auto-prepend section number to every h2 */
+    .guide-section h2::before {
+      content: counter(section-count) ". ";
+      color: var(--fof-teal);
+      font-weight: 400;
+      font-size: 0.95em;
+      letter-spacing: 0;
+    }
+
+    .guide-section .section-intro {
+      color: var(--fof-muted);
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+    }
+
+    /* Steps – trin-numre via CSS counter */
+    .steps { counter-reset: step; }
+
+    .step {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    .step:last-child { margin-bottom: 0; }
+
+    .step-number {
+      counter-increment: step;
+      flex-shrink: 0;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--fof-teal);
+      color: var(--fof-white);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      /* Show counter value; content of the div is ignored */
+    }
+    .step-number::after {
+      content: counter(step);
+    }
+
+    .step-body { flex: 1; }
+
+    .step-body h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .step-body p {
+      font-size: 0.92rem;
+      color: #3a4a4a;
+      margin-bottom: 12px;
+    }
+
+    .step-body .tip {
+      background: #eef4ff;
+      border-left: 3px solid var(--fof-teal);
+      padding: 8px 14px;
+      border-radius: 0 5px 5px 0;
+      font-size: 0.87rem;
+      color: var(--fof-teal-dark);
+      margin-bottom: 12px;
+    }
+
+    .step-body .warning {
+      background: #fff7ed;
+      border-left: 3px solid #e07b3a;
+      padding: 8px 14px;
+      border-radius: 0 5px 5px 0;
+      font-size: 0.87rem;
+      color: #7a4010;
+      margin-bottom: 12px;
+    }
+
+    .journey-steps {
+      margin: 10px 0 12px 20px;
+      line-height: 2;
+      font-size: 0.93rem;
+    }
+    .journey-steps li { margin-bottom: 4px; }
+
+    /* Screenshot images */
+    .screenshot {
+      display: block;
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--fof-border);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-top: 12px;
+    }
+
+    .screenshot-caption {
+      font-size: 0.78rem;
+      color: var(--fof-muted);
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    /* ── Annoterede billeder ─────────────────────────────────────────
+       Brug .img-wrap som container rundt om Screenshot + pins.
+       Placer pins/highlights med top/left i procent.
+    ─────────────────────────────────────────────────────────────── */
+
+    /* Container: position relative så pins kan placeres absolut */
+    .img-wrap {
+      position: relative;
+      display: block;
+      margin-top: 12px;
+      line-height: 0; /* fjerner whitespace under img */
+    }
+    .img-wrap .screenshot {
+      margin-top: 0;
+      width: 100%;
+    }
+
+    /* Nummereret pin (ⓐ ⓑ ⓒ ...) */
+    .img-pin {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--fof-teal);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35), 0 0 0 2px #fff;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      line-height: 1;
+      z-index: 2;
+    }
+    /* Pulserende ring for at tiltrække opmærksomhed (kun på skærm) */
+    @media screen {
+      .img-pin::after {
+        content: '';
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 2px solid var(--fof-teal);
+        opacity: 0;
+        animation: pin-pulse 2.4s ease-out infinite;
+      }
+      @keyframes pin-pulse {
+        0%   { transform: scale(0.85); opacity: 0.6; }
+        70%  { transform: scale(1.5);  opacity: 0;   }
+        100% { opacity: 0; }
+      }
+    }
+
+    /* Highlight-boks (marker et område) */
+    .img-highlight {
+      position: absolute;
+      border: 2.5px solid var(--fof-teal);
+      border-radius: 5px;
+      background: rgba(58, 138, 130, 0.08);
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* Rød variant til advarsel/fejl */
+    .img-highlight.red {
+      border-color: #d94f3d;
+      background: rgba(217, 79, 61, 0.07);
+    }
+    .img-highlight.red + .img-pin.red-pin,
+    .img-pin.red {
+      background: #d94f3d;
+    }
+
+    /* Forklaringsliste under et annoteret billede */
+    .img-legend {
+      margin: 10px 0 4px 0;
+      padding: 10px 14px;
+      background: #f0faf9;
+      border-radius: 6px;
+      border-left: 3px solid var(--fof-teal);
+      list-style: none;
+      font-size: 0.84rem;
+      color: var(--fof-text);
+      line-height: 1.5;
+    }
+    .img-legend li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 2px 0;
+    }
+    .img-legend li .legend-pin {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--fof-teal);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    /* Print: ingen animation, men pins vises stadig */
+    @media print {
+      .img-pin::after { display: none !important; }
+    }
+
+    /* ── Lightbox ────────────────────────────────────────────────── */
+    .screenshot { cursor: zoom-in; }
+
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(0,0,0,0.82);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    #lightbox.open { display: flex; }
+
+    /* Container der holder enten klonet img-wrap eller plain img */
+    #lightbox-content {
+      position: relative;
+      max-width: 90vw;
+      max-height: 85vh;
+      cursor: default;
+      animation: lb-in 0.18s ease;
+      border-radius: 8px;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.6);
+      overflow: visible;
+    }
+
+    /* Plain img (ikke-annoteret billede) i lightbox */
+    #lightbox-content > img {
+      display: block;
+      max-width: 90vw;
+      max-height: 85vh;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    /* Klonet img-wrap med pins inde i lightbox:
+       - margin-top nulstilles
+       - billedet fylder hele wrapperens bredde
+       - pins er allerede % – skalerer automatisk
+       - caption skjules (vises nedenfor i #lightbox-caption)  */
+    #lightbox-content .img-wrap,
+    #lightbox-content.is-wrap {
+      margin-top: 0;
+      border-radius: 8px;
+      overflow: visible;
+    }
+    #lightbox-content .img-wrap .screenshot,
+    #lightbox-content > .screenshot {
+      display: block;
+      width: 100%;
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 8px;
+      margin-top: 0;
+      cursor: default;
+      box-shadow: none;
+    }
+    /* Ingen zoom-cursor på billeder inde i lightbox */
+    #lightbox-content .screenshot { cursor: default; }
+    /* Skjul caption-tekst inde i klonen */
+    #lightbox-content .screenshot-caption,
+    #lightbox-content .img-legend { display: none !important; }
+    /* Pins beholder størrelse uanset zoom-niveau */
+    #lightbox-content .img-pin {
+      font-size: 0.85rem;
+      width: 30px; height: 30px;
+    }
+
+    @keyframes lb-in {
+      from { opacity: 0; transform: scale(0.94); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    #lightbox-close {
+      position: fixed;
+      top: 16px; right: 20px;
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: #fff;
+      font-size: 1.6rem;
+      line-height: 1;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+      z-index: 1000;
+    }
+    #lightbox-close:hover { background: rgba(255,255,255,0.28); }
+
+    #lightbox-caption {
+      position: fixed;
+      bottom: 20px;
+      left: 50%; transform: translateX(-50%);
+      color: rgba(255,255,255,0.75);
+      font-size: 0.82rem;
+      white-space: nowrap;
+      max-width: 80vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 1000;
+    }
+
+    @media print { #lightbox { display: none !important; } }
+
+    /* Divider between steps */
+    .step-divider {
+      border: none;
+      border-top: 1px dashed var(--fof-border);
+      margin: 24px 0;
+    }
+
+    /* ── Search highlight ──────────────────────────────────────────── */
+    mark.hl {
+      background: #fff176;
+      color: inherit;
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    /* ── Hidden by search ──────────────────────────────────────────── */
+    .guide-section.hidden { display: none; }
+
+    /* ── Collapsible sections ──────────────────────────────────────── */
+    .section-header { margin-bottom: 0; }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .section-title-row h2 { flex: 1; margin-bottom: 0; }
+
+    .collapse-btn {
+      flex-shrink: 0;
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--fof-border);
+      background: var(--fof-bg);
+      color: var(--fof-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: background 0.15s, color 0.15s;
+      line-height: 1;
+    }
+    .collapse-btn:hover { background: var(--fof-border); color: var(--fof-teal); }
+
+    .collapse-icon {
+      display: inline-block;
+      transition: transform 0.2s;
+    }
+    .guide-section.collapsed .collapse-icon { transform: rotate(-90deg); }
+
+    .section-body {
+      overflow: hidden;
+      transition: opacity 0.2s;
+    }
+    .guide-section.collapsed .section-body {
+      display: none;
+    }
+
+    /* ── Intro / Home screen ───────────────────────────────────────── */
+    .intro-card {
+      margin-bottom: 32px;
+    }
+    .intro-hero {
+      background: linear-gradient(135deg, #1e3d5c 0%, #2a6e80 45%, #3a8a82 100%);
+      border-radius: 12px 12px 0 0;
+      padding: 36px 40px 32px;
+      color: white;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    .intro-hero-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      margin-bottom: 10px;
+    }
+    .intro-hero h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: white;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    .intro-hero p {
+      font-size: 0.95rem;
+      opacity: 0.88;
+      max-width: 560px;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .intro-body {
+      background: var(--fof-white);
+      border: 1.5px solid #c5d5e8;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      padding: 28px 36px 24px;
+    }
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .home-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 10px;
+      border: 1.5px solid #dde5f0;
+      background: #f5f8ff;
+      text-decoration: none;
+      color: var(--fof-text);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      cursor: pointer;
+    }
+    .home-card:hover {
+      border-color: var(--fof-teal);
+      background: white;
+      box-shadow: 0 4px 18px rgba(58,138,130,0.13);
+    }
+    .home-card-num {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: #d4e5f7;
+      color: #2a4a7a;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    .home-card:hover .home-card-num {
+      background: var(--fof-teal);
+      color: white;
+    }
+    .home-card-text { min-width: 0; }
+    .home-card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--fof-teal-dark);
+      margin-bottom: 3px;
+      transition: color 0.15s;
+    }
+    .home-card:hover .home-card-title { color: var(--fof-teal); }
+    .home-card-desc {
+      font-size: 0.78rem;
+      color: var(--fof-muted);
+      line-height: 1.45;
+    }
+    .intro-tip {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #eef3ff;
+      border-left: 3px solid var(--fof-teal);
+      border-radius: 0 6px 6px 0;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--fof-teal-dark);
+    }
+
+    /* ── Søge-indikator ─────────────────────────────────────────────── */
+    #search-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #fffbe6;
+      border: 1.5px solid #f0d060;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.86rem;
+      color: #7a6200;
+      margin-bottom: 20px;
+    }
+    #search-banner.visible { display: flex; }
+    #search-banner strong { font-weight: 700; }
+    #search-clear-btn {
+      margin-left: auto;
+      background: none;
+      border: 1px solid #c9a800;
+      border-radius: 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #7a6200;
+      cursor: pointer;
+      padding: 3px 12px;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    #search-clear-btn:hover { background: #ffeebb; }
+
+    /* ── Print styles ──────────────────────────────────────────────── */
+    /* ════════════════════════════════════════════════════════════════
+       PRINT / PDF  –  optimeret A4-layout
+       Aktiveres ved: knappen "🖨 Print / PDF" eller Ctrl/Cmd+P
+    ════════════════════════════════════════════════════════════════ */
+    @page {
+      size: A4 portrait;
+      margin: 22mm 18mm 20mm;
+    }
+
+    @media print {
+      /* ── Skjul alt browser-chrome ─────────────────────────────────── */
+      .site-header,
+      .sidebar,
+      .collapse-btn,
+      .toc-toggle,
+      #lightbox,
+      .intro-card,
+      .intro-hero,
+      .step-divider,
+      #no-results { display: none !important; }
+
+      /* ── Base ───────────────────────────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; }
+      html { font-size: 11pt; }
+      body { background: white !important; color: #111; line-height: 1.55; }
+      a { color: inherit; text-decoration: none; }
+
+      /* ── Layout ───────────────────────────────────────────────── */
+      .layout { display: block; padding-top: 0; }
+      .main { margin-left: 0; padding: 0; max-width: 100%; width: 100%; }
+
+      /* ── Running header – vises øverst på HVER side (position:fixed) ── */
+      .print-header {
+        display: flex !important;
+        align-items: baseline;
+        justify-content: space-between;
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        font-size: 8pt;
+        color: #888;
+        border-bottom: 0.75pt solid #ccc;
+        padding: 0 0 4pt;
+        background: white;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .print-header .ph-title {
+        font-weight: 600;
+        color: #3a8a82;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .print-header .ph-date { color: #aaa; font-style: italic; }
+
+      /* ── Running footer – vises nederst på HVER side ──────────── */
+      .print-footer {
+        display: block !important;
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        font-size: 8pt;
+        color: #bbb;
+        border-top: 0.5pt solid #eee;
+        padding: 4pt 0 0;
+        background: white;
+        text-align: center;
+      }
+
+      /* ── Sektionskort ───────────────────────────────────────────── */
+      .guide-section {
+        break-before: page;
+        border: none !important;
+        border-top: 2.5pt solid #3a8a82 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 14pt 0 20pt;
+        margin: 0 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      /* Første sektion: ingen sideskift før */
+      .guide-section:first-of-type { break-before: auto; }
+
+      /* Fold ind/ud: force-åbn ved print */
+      .guide-section.collapsed .section-body { display: block !important; }
+
+      /* ── Sektions-header ─────────────────────────────────────── */
+      .section-tag {
+        font-size: 7pt;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #3a8a82;
+        background: none !important;
+        padding: 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .section-title-row { margin-bottom: 3pt; display: block; }
+      .guide-section h2 {
+        font-size: 18pt;
+        font-weight: 800;
+        color: #1e2a2a;
+        margin-bottom: 4pt;
+        line-height: 1.15;
+      }
+      .guide-section h2::before {
+        color: #3a8a82;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .section-intro {
+        font-size: 10pt;
+        color: #555;
+        font-style: italic;
+        border-bottom: 0.5pt solid #dde3e3;
+        padding-bottom: 10pt;
+        margin-bottom: 12pt;
+      }
+
+      /* ── Trin ──────────────────────────────────────────────────── */
+      .step {
+        display: flex;
+        gap: 12pt;
+        break-inside: avoid;
+        margin-bottom: 12pt;
+        padding-bottom: 12pt;
+        border-bottom: 0.5pt dashed #d0d0d0;
+      }
+      .step:last-child { border-bottom: none; }
+
+      /* Teal trin-cirkel bevares med print-color-adjust */
+      .step-number {
+        flex-shrink: 0;
+        width: 22pt; height: 22pt;
+        border-radius: 50%;
+        background: #3a8a82 !important;
+        color: white !important;
+        font-size: 9pt;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 2pt;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .step-body h3 { font-size: 11pt; font-weight: 700; margin-bottom: 3pt; color: #1e2a2a; }
+      .step-body p  { font-size: 10pt; color: #333; margin-bottom: 5pt; }
+
+      /* ── Tip & Warning ────────────────────────────────────────── */
+      .tip, .step-body .tip {
+        background: #f2f9f8 !important;
+        border-left: 2.5pt solid #3a8a82 !important;
+        padding: 5pt 10pt;
+        font-size: 9.5pt;
+        color: #1e2a2a !important;
+        margin-bottom: 6pt;
+        border-radius: 0 3pt 3pt 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .warning, .step-body .warning {
+        background: #f7f7f7 !important;
+        border-left: 2.5pt solid #888 !important;
+        padding: 5pt 10pt;
+        font-size: 9.5pt;
+        color: #1e2a2a !important;
+        margin-bottom: 6pt;
+        border-radius: 0 3pt 3pt 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      /* ── Screenshots ───────────────────────────────────────────── */
+      .screenshot {
+        display: block;
+        max-width: 68%;
+        margin: 8pt 0 3pt;
+        border: 0.5pt solid #bbb !important;
+        border-radius: 3pt;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .screenshot-caption {
+        font-size: 8.5pt;
+        color: #666;
+        font-style: italic;
+        margin-bottom: 6pt;
+      }
+
+      /* ── Annoterede billeder ─────────────────────────────────────── */
+      .img-wrap { break-inside: avoid; }
+      .img-pin {
+        width: 18pt; height: 18pt;
+        font-size: 8pt;
+        background: #3a8a82 !important;
+        color: white !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .img-pin::after { display: none !important; }
+      .img-legend {
+        padding: 4pt 0 8pt 0;
+        font-size: 9pt;
+        color: #333;
+      }
+      .img-legend li { margin-bottom: 2pt; }
+      .legend-pin {
+        background: #3a8a82 !important;
+        color: white !important;
+        font-size: 7pt;
+        width: 15pt; height: 15pt;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      /* ── Brugerrejser ───────────────────────────────────────────── */
+      .journey-steps { font-size: 10pt; line-height: 1.8; margin-left: 18pt; }
+      .journey-steps li { margin-bottom: 3pt; }
+
+      /* ── Forsideblad (print cover page) ─────────────────────────── */
+      .print-cover {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: flex-end;
+        height: 236mm;
+        break-after: page;
+        padding: 0;
+      }
+      .print-cover-inner {
+        border-top: 5pt solid #3a8a82;
+        padding-top: 20pt;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .print-cover-eyebrow {
+        font-size: 7.5pt;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #3a8a82;
+        margin-bottom: 14pt;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .print-cover h1 {
+        font-size: 34pt;
+        font-weight: 900;
+        color: #1e2a2a;
+        line-height: 1.08;
+        margin-bottom: 8pt;
+      }
+      .print-cover-accent {
+        color: #3a8a82;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .print-cover-sub {
+        font-size: 13pt;
+        color: #555;
+        font-weight: 400;
+        margin-bottom: 22pt;
+      }
+      .print-cover-toc {
+        font-size: 8.5pt;
+        color: #777;
+        line-height: 1.8;
+        margin-bottom: 18pt;
+      }
+      .print-cover-footer {
+        font-size: 8pt;
+        color: #aaa;
+        border-top: 0.5pt solid #ddd;
+        padding-top: 8pt;
+        display: flex;
+        justify-content: space-between;
+      }
+
+    }
+
+    .print-header { display: none; }
+
+    /* ── Focus ring (a11y) ─────────────────────────────────────────── */
+    :focus-visible {
+      outline: 2.5px solid var(--fof-teal);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    /* ── Hover effects (screen only) ───────────────────────────────── */
+    @media screen {
+      .guide-section { transition: box-shadow 0.18s; }
+      .guide-section:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.07); }
+      .step { border-radius: 8px; transition: background 0.15s; }
+      .step:hover { background: var(--fof-bg); }
+    }
+
+    /* ── Scroll-to-top FAB ──────────────────────────────────────────── */
+    #scroll-top {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: var(--fof-teal);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 1.35rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(58,138,130,0.38);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.22s, transform 0.22s, background 0.15s;
+      z-index: 70;
+      pointer-events: none;
+    }
+    #scroll-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    #scroll-top:hover   { background: var(--fof-teal-dark); }
+
+    /* ── Mobile sidebar backdrop ────────────────────────────────────── */
+    #sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.44);
+      z-index: 88;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    body.nav-open #sidebar-backdrop { display: block; }
+
+    /* ── Hamburger / nav-toggle ─────────────────────────────────────── */
+    #nav-toggle {
+      display: none;
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255,255,255,0.45);
+      background: transparent;
+      cursor: pointer;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    #nav-toggle:hover { background: rgba(255,255,255,0.15); }
+    #nav-toggle span {
+      display: block;
+      width: 17px; height: 2px;
+      background: white;
+      border-radius: 2px;
+      transition: transform 0.22s, opacity 0.22s;
+    }
+    body.nav-open #nav-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    body.nav-open #nav-toggle span:nth-child(2) { opacity: 0; }
+    body.nav-open #nav-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ── Print cover (kun synlig ved print) ─────────────────────────── */
+    .print-cover { display: none; }
+
+    /* ── Responsive / Mobile ─────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      :root { --header-h: 56px; }
+
+      #nav-toggle { display: flex; }
+
+      .site-header { padding: 0 14px; gap: 8px; }
+      .site-header h1 { display: none; }
+      .site-header .logo-text { display: none; }
+      .site-header .logo img { height: 28px; }
+
+      .header-controls { gap: 6px; }
+      .view-btn { padding: 5px 10px; font-size: 0.78rem; }
+      .search-wrap input { width: 130px; }
+
+      /* Sidebar: slides ind fra venstre som drawer */
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 90;
+        width: min(288px, 82vw);
+        box-shadow: 4px 0 32px rgba(0,0,0,0.18);
+      }
+      body.nav-open .sidebar { transform: translateX(0); }
+
+      .main { margin-left: 0; padding: 24px 16px 96px; }
+      .guide-section { padding: 24px 18px; }
+      .step { gap: 14px; }
+
+      #scroll-top { bottom: 18px; right: 18px; width: 42px; height: 42px; }
+    }
+
+    /* ── Sektionsnavigation (én sektion ad gangen) ───────────────────── */
+    body.sec-nav .guide-section { display: none; }
+    body.sec-nav .guide-section.sec-active { display: block; }
+    body.sec-nav:not(.at-home) .intro-card { display: none; }
+
+    /* Tilbageknap-bar */
+    #section-back {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 0 0 22px;
+    }
+    body.sec-nav:not(.at-home) #section-back { display: flex; }
+
+    #back-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--fof-teal);
+      background: none;
+      border: 1.5px solid var(--fof-teal);
+      border-radius: 20px;
+      padding: 5px 14px 5px 10px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #back-home-btn:hover { background: var(--fof-teal); color: white; }
+
+    #section-title-bar {
+      font-size: 0.82rem;
+      color: var(--fof-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* TOC hjem-link */
+    .toc-home-item {
+      border-bottom: 1px solid var(--fof-border);
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+    }
+    .toc-home-link {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--fof-teal);
+      text-decoration: none;
+      border-radius: 6px;
+      transition: background 0.14s;
+    }
+    .toc-home-link:hover, body.at-home .toc-home-link {
+      background: rgba(74,122,230,0.10);
+    }
+
+    /* Print: vis alt uanset section-nav */
+    @media print {
+      body.sec-nav .guide-section { display: block !important; }
+      body.sec-nav .intro-card    { display: block !important; }
+      #section-back, .toc-home-item { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════════════════════════════ -->
+<header class="site-header">
+  <button id="nav-toggle" aria-label="Åbn navigation" aria-expanded="false" aria-controls="sidebar">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="logo">
+    <!--
+      LOGO: læg din logofil i  assets/logo.png  (eller .svg).
+      Billedet vises automatisk; SVG nedenfor er kun fallback.
+    -->
+    <img
+      src="assets/logo.png"
+      alt="FOF Aftenskolen"
+      onerror="this.style.display='none'"
+    />
+    <!-- Fallback SVG (vises kun hvis assets/logo.png mangler) -->
+    <svg viewBox="0 0 104 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <text x="0" y="46" font-size="56" font-weight="900"
+            font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+            fill="white" letter-spacing="-2">F</text>
+      <circle cx="52" cy="28" r="20" fill="#e8a090"/>
+      <text x="64" y="46" font-size="56" font-weight="900"
+            font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+            fill="white" letter-spacing="-2">F</text>
+    </svg>
+    <span class="logo-text">Aftenskolen</span>
+  </div>
+  <h1>Vejledning for Undervisere</h1>
+  <div class="header-controls">
+    <!-- Fold alle sektioner ud eller ind -->
+    <button class="view-btn" id="expand-all-btn" title="Fold alle sektioner ud">
+      Fold alle ud
+    </button>
+    <!-- Print / Gem som PDF -->
+    <button class="view-btn" id="print-btn" title="Print eller gem som PDF" onclick="window.print()">
+      🖨 Print / PDF
+    </button>
+    <div class="search-wrap">
+      <input
+        type="search"
+        id="search-input"
+        placeholder="Søg i vejledningen…"
+        aria-label="Søg i vejledningen"
+      />
+      <svg class="search-icon" width="16" height="16" fill="none" stroke="white"
+           stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     LAYOUT
+═══════════════════════════════════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- ── Sidebar / Table of Contents ──────────────────────────────── -->
+  <nav class="sidebar" id="sidebar" aria-label="Indholdsfortegnelse">
+    <div class="sidebar-title">Indhold</div>
+    <ul class="toc-list" id="toc">
+
+      <li class="toc-home-item">
+        <a href="#intro" class="toc-home-link" id="toc-home-link">
+          &#8592; Oversigt
+        </a>
+      </li>
+
+      <li class="toc-group">
+        <div class="toc-group-header">
+          <a href="#login">Log ind på Mit FOF</a>
+          <button class="toc-toggle" aria-expanded="false" aria-label="Vis under-emner"></button>
+        </div>
+        <ul class="toc-sub-list">
+          <li class="toc-sub"><a href="#login-side">Gå til login-siden</a></li>
+          <li class="toc-sub"><a href="#login-email">Indtast din e-mail</a></li>
+          <li class="toc-sub"><a href="#login-link">Åbn linket i e-mailen</a></li>
+        </ul>
+      </li>
+
+      <li class="toc-group">
+        <div class="toc-group-header">
+          <a href="#forside">Forsiden – dit overblik</a>
+          <button class="toc-toggle" aria-expanded="false" aria-label="Vis under-emner"></button>
+        </div>
+        <ul class="toc-sub-list">
+          <li class="toc-sub"><a href="#forside-holdrum">Holdrum</a></li>
+          <li class="toc-sub"><a href="#forside-menu">Navigationsmenuen</a></li>
+        </ul>
+      </li>
+
+      <li class="toc-group">
+        <div class="toc-group-header">
+          <a href="#holdrum">Holdrum – dine hold</a>
+          <button class="toc-toggle" aria-expanded="false" aria-label="Vis under-emner"></button>
+        </div>
+        <ul class="toc-sub-list">
+          <li class="toc-sub"><a href="#holdrum-info">Info-fanen</a></li>
+          <li class="toc-sub"><a href="#holdrum-filer-fane">Filer-fanen</a></li>
+          <li class="toc-sub"><a href="#holdrum-attach-file">Vedhæft en fil</a></li>
+          <li class="toc-sub"><a href="#holdrum-moedegange">Mødegange-fanen</a></li>
+          <li class="toc-sub"><a href="#holdrum-deltagere-fane">Deltagere-fanen</a></li>
+          <li class="toc-sub"><a href="#holdrum-notifikationer">Notifikationer-fanen</a></li>
+          <li class="toc-sub"><a href="#holdrum-send-email">Send email</a></li>
+          <li class="toc-sub"><a href="#holdrum-send-sms">Send SMS</a></li>
+          <li class="toc-sub"><a href="#holdrum-send-besked">Besked fra underviseren</a></li>
+        </ul>
+      </li>
+
+      <li class="toc-group">
+        <div class="toc-group-header">
+          <a href="#deltagere">Deltagere</a>
+          <button class="toc-toggle" aria-expanded="false" aria-label="Vis under-emner"></button>
+        </div>
+        <ul class="toc-sub-list">
+          <li class="toc-sub"><a href="#deltagere-liste">Deltageroversigten</a></li>
+          <li class="toc-sub"><a href="#deltagere-detaljer">Deltagerens detaljevisning</a></li>
+        </ul>
+      </li>
+
+      <li class="toc-group">
+        <div class="toc-group-header">
+          <a href="#filer">Filer</a>
+          <button class="toc-toggle" aria-expanded="false" aria-label="Vis under-emner"></button>
+        </div>
+        <ul class="toc-sub-list">
+          <li class="toc-sub"><a href="#filer-filer">Filer – oversigt</a></li>
+          <li class="toc-sub"><a href="#filer-upload">Upload en fil</a></li>
+          <li class="toc-sub"><a href="#filer-kategorier">Kategorier – oversigt</a></li>
+          <li class="toc-sub"><a href="#filer-kategori-opret">Opret ny kategori</a></li>
+          <li class="toc-sub"><a href="#filer-sektioner">Sektioner – oversigt</a></li>
+          <li class="toc-sub"><a href="#filer-sektion-opret">Opret ny sektion</a></li>
+          <li class="toc-sub"><a href="#filer-sektion-via-upload">Ny sektion via fil-upload</a></li>
+        </ul>
+      </li>
+
+      <li class="toc-group">
+        <div class="toc-group-header">
+          <a href="#brugerrejser">Typiske arbejdsgange</a>
+          <button class="toc-toggle" aria-expanded="false" aria-label="Vis under-emner"></button>
+        </div>
+        <ul class="toc-sub-list">
+          <li class="toc-sub"><a href="#rejse-del-fil">Del en ny fil med dine deltagere</a></li>
+          <li class="toc-sub"><a href="#rejse-genbrug-filer">Genbrug filer på tværs af holdrum</a></li>
+          <li class="toc-sub"><a href="#rejse-klargør-materialer">Klargør materialer til første mødegang</a></li>
+          <li class="toc-sub"><a href="#rejse-opdater-dokument">Opdater et dokument (ny version)</a></li>
+          <li class="toc-sub"><a href="#rejse-onboarding">Førstegangsbrug: kom i gang som underviser</a></li>
+        </ul>
+      </li>
+
+      <li class="toc-group">
+        <div class="toc-group-header">
+          <a href="#faq">Ofte stillede spørgsmål</a>
+          <button class="toc-toggle" aria-expanded="false" aria-label="Vis under-emner"></button>
+        </div>
+        <ul class="toc-sub-list">
+          <li class="toc-sub"><a href="#faq-sms">Kan jeg sende SMS?</a></li>
+          <li class="toc-sub"><a href="#faq-email-noreply">Kan deltagerne svare på e-mails?</a></li>
+          <li class="toc-sub"><a href="#faq-fil-flere-holdrum">Tilføj en fil til flere holdrum</a></li>
+          <li class="toc-sub"><a href="#faq-deltager-hold">Se hvilke hold en deltager er på</a></li>
+          <li class="toc-sub"><a href="#faq-tilmeldte">Se antal tilmeldte på et hold</a></li>
+          <li class="toc-sub"><a href="#faq-filstoerrelse">Grænse for filstørrelse?</a></li>
+        </ul>
+      </li>
+
+    </ul>
+  </nav>
+
+  <!-- ── Main ──────────────────────────────────────────────────────── -->
+  <main class="main" id="main-content">
+
+    <div class="print-header">
+      <span class="ph-title">Mit FOF – Vejledning for Undervisere</span>
+      <span class="ph-date">mit.fof.dk &nbsp;·&nbsp; April 2026</span>
+    </div>
+    <div class="print-footer">mit.fof.dk &nbsp;·&nbsp; FOF Aftenskolen</div>
+
+    <!-- ── Print cover page (kun synlig ved print/PDF) ────────────── -->
+    <div class="print-cover">
+      <div class="print-cover-inner">
+        <p class="print-cover-eyebrow">FOF Aftenskolen</p>
+        <h1>Vejledning for<br><span class="print-cover-accent">Undervisere</span></h1>
+        <p class="print-cover-sub">En guide til Mit FOF &ndash; din digitale læringsplatform</p>
+        <p class="print-cover-toc">
+          Log ind &nbsp;·&nbsp; Forsiden &nbsp;·&nbsp; Holdrum &nbsp;·&nbsp; Deltagere
+          &nbsp;·&nbsp; Filer &nbsp;·&nbsp; Arbejdsgange &nbsp;·&nbsp; FAQ
+        </p>
+        <div class="print-cover-footer">
+          <span>mit.fof.dk</span>
+          <span>FOF Aftenskolen &nbsp;·&nbsp; April 2026</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="search-banner" role="status" aria-live="polite">
+      <span>🔍 Søger på tværs af <strong>alle sektioner</strong></span>
+      <button id="search-clear-btn" onclick="document.getElementById('search-input').value='';document.getElementById('search-input').dispatchEvent(new Event('input'))">
+        Ryd søgning
+      </button>
+    </div>
+
+    <div id="no-results">
+      Ingen resultater for din søgning. Prøv et andet søgeord.
+    </div>
+
+    <!-- ── Intro / Kom godt i gang ───────────────────────────────── -->
+    <!-- ── Tilbageknap-bar (skjult på startsiden) ──────────────────── -->
+    <div id="section-back" aria-hidden="true">
+      <button id="back-home-btn">&#8592; Oversigt</button>
+      <span id="section-title-bar"></span>
+    </div>
+
+    <div class="intro-card" id="intro">
+      <div class="intro-hero">
+        <p class="intro-hero-eyebrow">FOF Aftenskolen &nbsp;·&nbsp; mit.fof.dk</p>
+        <h2>Vejledning for undervisere</h2>
+        <p>Alt du skal bruge som underviser på Mit FOF – fra første login til deling af filer og kommunikation med dine deltagere. Vælg et emne nedenfor for at komme i gang.</p>
+      </div>
+      <div class="intro-body">
+        <div class="home-grid">
+          <a class="home-card intro-chip" href="#login">
+            <span class="home-card-num">1</span>
+            <span class="home-card-text">
+              <span class="home-card-title">Log ind</span>
+              <span class="home-card-desc">Første gang på platformen? Start her med login via e-mail.</span>
+            </span>
+          </a>
+          <a class="home-card intro-chip" href="#forside">
+            <span class="home-card-num">2</span>
+            <span class="home-card-text">
+              <span class="home-card-title">Forsiden</span>
+              <span class="home-card-desc">Dit overblik over aktive hold, beskeder og navigation.</span>
+            </span>
+          </a>
+          <a class="home-card intro-chip" href="#holdrum">
+            <span class="home-card-num">3</span>
+            <span class="home-card-text">
+              <span class="home-card-title">Holdrum</span>
+              <span class="home-card-desc">Se filer, deltagere, mødegange og send beskeder til dit hold.</span>
+            </span>
+          </a>
+          <a class="home-card intro-chip" href="#deltagere">
+            <span class="home-card-num">4</span>
+            <span class="home-card-text">
+              <span class="home-card-title">Deltagere</span>
+              <span class="home-card-desc">Søg og se detaljer om tilmeldte på tværs af dine hold.</span>
+            </span>
+          </a>
+          <a class="home-card intro-chip" href="#filer">
+            <span class="home-card-num">5</span>
+            <span class="home-card-text">
+              <span class="home-card-title">Filer</span>
+              <span class="home-card-desc">Upload, organisér og del materialer med dine deltagere.</span>
+            </span>
+          </a>
+          <a class="home-card intro-chip" href="#brugerrejser">
+            <span class="home-card-num">6</span>
+            <span class="home-card-text">
+              <span class="home-card-title">Typiske arbejdsgange</span>
+              <span class="home-card-desc">Trin-for-trin guides til de mest typiske opgaver, fra onboarding til filopdateringer.</span>
+            </span>
+          </a>
+          <a class="home-card intro-chip" href="#faq">
+            <span class="home-card-num">7</span>
+            <span class="home-card-text">
+              <span class="home-card-title">Ofte stillede spørgsmål</span>
+              <span class="home-card-desc">Svar på spørgsmål om SMS, e-mail, filer og tilmeldinger.</span>
+            </span>
+          </a>
+        </div>
+        <div class="intro-tip">
+          <strong>Tip:</strong>&nbsp; Klik på et emne for at åbne det – brug &larr;&nbsp;Oversigt-knappen eller menuen til venstre for at skifte til et andet emne. Søgefeltet øverst søger på tværs af hele vejledningen.
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════
+         SEKTION 1 – Log ind på Mit FOF
+    ════════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="login" data-searchable>
+      <div class="section-header">
+        <span class="section-tag">Konto &amp; adgang</span>
+        <div class="section-title-row">
+          <h2>Log ind på Mit FOF</h2>
+          <button class="collapse-btn" aria-expanded="true" aria-controls="login-body" title="Fold sektion ind/ud">
+            <span class="collapse-icon">▾</span>
+          </button>
+        </div>
+      </div>
+      <div class="section-body" id="login-body">
+      <p class="section-intro">
+        Mit FOF bruger <em>linkanmodning</em> til login – du behøver altså
+        ikke huske et kodeord. I stedet sender systemet dig en e-mail med et
+        knappen, du klikker på for at komme ind. Processen tager under et minut.
+      </p>
+
+      <div class="steps">
+
+        <!-- TRIN 1 -->
+        <div class="step" id="login-side">
+          <div class="step-number"></div>
+          <div class="step-body">
+            <h3>Gå til login-siden</h3>
+            <div class="step-detail">
+              <p>
+                Åbn din browser og gå til adressen
+                <strong>mit.fof.dk</strong>.
+                Du mødes af FOF Aftenskolens login-side med overskriften
+                <em>"Log ind på din konto"</em>.
+              </p>
+              <img
+                src="Screenshot%202026-04-09%20at%2020.00.14.png"
+                alt="Login-siden på mit.fof.dk"
+                class="screenshot"
+              />
+              <p class="screenshot-caption">Login-siden på mit.fof.dk</p>
+            </div>
+          </div>
+        </div>
+
+        <hr class="step-divider" />
+
+        <!-- TRIN 2 -->
+        <div class="step" id="login-email">
+          <div class="step-number"></div>
+          <div class="step-body">
+            <h3>Indtast din e-mailadresse og send linkanmodning</h3>
+            <div class="step-detail">
+              <p>
+                Skriv den e-mailadresse, du er registreret med i FOF-systemet,
+                i feltet <strong>Email</strong>. Klik derefter på den grønne
+                knap <strong>"Send link til log ind"</strong>.
+              </p>
+              <div class="tip">
+                💡 Systemet sender kun en e-mail, hvis din adresse er
+                registreret i forvejen. Modtager du ingen e-mail, skal du
+                kontakte din FOF-afdeling for at få din bruger oprettet.
+              </div>
+              <p>
+                Når du har klikket, vises en bekræftelsesbesked øverst på siden:
+                <em>"Vi sender dig en email, med et link til at logge ind, hvis en
+                bruger med den angivne email findes."</em>
+              </p>
+              <img
+                src="image%20copy.png"
+                alt="Bekræftelsesbesked efter afsendelse af linkanmodning"
+                class="screenshot"
+              />
+              <p class="screenshot-caption">
+                Bekræftelsesbesked vises med grøn tekst øverst i formularen
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <hr class="step-divider" />
+
+        <!-- TRIN 3 -->
+        <div class="step" id="login-link">
+          <div class="step-number"></div>
+          <div class="step-body">
+            <h3>Åbn login-linket i din e-mail</h3>
+            <div class="step-detail">
+              <p>
+                Tjek din indbakke for en e-mail fra <strong>FOF Danmark</strong>
+                (afsender: FOF Fildeling). E-mailen indeholder overskriften
+                <em>"Login link"</em> og en stor knap med teksten
+                <strong>"Log ind"</strong>.
+              </p>
+              <p>
+                Klik på <strong>"Log ind"</strong>-knappen i e-mailen –
+                du bliver automatisk logget ind på Mit FOF i din browser.
+              </p>
+              <div class="tip">
+                ⚠️ Linket i e-mailen er
+                <strong>engangsbrug</strong> og udløber typisk inden for
+                15 minutter. Har du ikke brugt det i tide, gentag blot trin 1–2.
+              </div>
+              <img
+                src="image.png"
+                alt="E-mail fra FOF Danmark med Login-link-knap"
+                class="screenshot"
+              />
+              <p class="screenshot-caption">
+                E-mail fra FOF Danmark med "Log ind"-knappen
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.steps -->
+      </div><!-- /.section-body -->
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════
+         SEKTION 2 – Forsiden efter login
+    ════════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="forside" data-searchable>
+      <div class="section-header">
+        <span class="section-tag">Navigation</span>
+        <div class="section-title-row">
+          <h2>Forsiden – dit overblik</h2>
+          <button class="collapse-btn" aria-expanded="true" aria-controls="forside-body" title="Fold sektion ind/ud">
+            <span class="collapse-icon">▾</span>
+          </button>
+        </div>
+      </div>
+      <div class="section-body" id="forside-body">
+        <p class="section-intro">
+          Når du har logget ind, lander du direkte på <strong>Holdrum</strong>-oversigten.
+          Her finder du en oversigt over dine hold og adgang til alle platformens funktioner
+          via venstremenuen.
+        </p>
+
+        <div class="steps">
+
+          <!-- TRIN 1 -->
+          <div class="step" id="forside-holdrum">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Holdrum – din startside</h3>
+              <div class="step-detail">
+                <p>
+                  Du lander automatisk på siden <strong>Holdrum</strong>, som viser en tabel
+                  over alle de hold, du er tilknyttet. For hvert hold ser du:
+                  holdnummer, navn, status, skole samt start- og slutdato.
+                </p>
+
+                <!-- Annoteret billede: pins placeres i % af billedets bredde/højde -->
+                <div class="img-wrap">
+                  <img
+                    src="teams_screen.png"
+                    alt="Holdrum-oversigten efter login"
+                    class="screenshot"
+                  />
+                  <!-- Pin 1: Holdrum i venstre nav -->
+                  <span class="img-pin" style="top: 14%; left: 13%">1</span>
+                  <!-- Pin 2: Brugere / Deltagere -->
+                  <span class="img-pin" style="top: 24%; left: 13%">2</span>
+                  <!-- Pin 3: Filer -->
+                  <span class="img-pin" style="top: 40%; left: 13%">3</span>
+                  <!-- Highlight: holdtabellens rækker -->
+                  <span class="img-highlight" style="top: 35%; left: 18%; width: 75%; height: 15%"></span>
+                  <!-- Pin 4: Øje-ikon (vis) -->
+                  <span class="img-pin" style="top: 55%; left: 92%">4</span>
+                  <!-- Pin 5: Blyant-ikon (rediger) -->
+                  <span class="img-pin" style="top: 55%; left: 97%">5</span>
+                </div>
+                <ol class="img-legend">
+                  <li><span class="legend-pin">1</span> <span><strong>Holdrum</strong> – din startside. Viser alle dine hold.</span></li>
+                  <li><span class="legend-pin">2</span> <span><strong>Brugere → Deltagere</strong> – se hvem der er tilmeldt dine hold.</span></li>
+                  <li><span class="legend-pin">3</span> <span><strong>Filer</strong> – upload og organisér materialer.</span></li>
+                  <li><span class="legend-pin">4</span> <span><strong>Øje-ikonet</strong> – klik for at se holdets detaljer, kontakte deltagerne, organisere holdrum mm.</span></li>
+                  <li><span class="legend-pin">5</span> <span><strong>Blyant-ikonet</strong> – klik for at redigere den besked der vises i holdrummet.</span></li>
+                </ol>
+                <p class="screenshot-caption">Holdrum-siden – første skærm du ser efter login</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 2 -->
+          <div class="step" id="forside-menu">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Navigationsmenuen til venstre</h3>
+              <div class="step-detail">
+                <p>
+                  Alt du kan gøre på platformen tilgås via menuen i venstre side:
+                </p>
+                <ul style="margin: 8px 0 8px 16px; font-size: 0.92rem; color: #3a4a4a;">
+                  <li><strong>Holdrum</strong> – overblik over og adgang til dine hold</li>
+                  <li><strong>Brugere → Deltagere</strong> – se hvem der er tilmeldt</li>
+                  <li><strong>Filer → Filer / Kategorier / Sektioner</strong> – del materialer med deltagerne</li>
+                </ul>
+                <div class="tip">
+                  💡 Klik på en af rækkerne i holdtabellen for at åbne detaljerne for et specifikt hold.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /.steps -->
+      </div><!-- /.section-body -->
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════
+         SEKTION 3 – Holdrum (detaljer)
+    ════════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="holdrum" data-searchable>
+      <div class="section-header">
+        <span class="section-tag">Hold</span>
+        <div class="section-title-row">
+          <h2>Holdrum – dine hold</h2>
+          <button class="collapse-btn" aria-expanded="true" aria-controls="holdrum-body" title="Fold sektion ind/ud">
+            <span class="collapse-icon">▾</span>
+          </button>
+        </div>
+      </div>
+      <div class="section-body" id="holdrum-body">
+        <p class="section-intro">
+          Klik på <strong>øje-ikonet</strong> ud for et hold for at åbne holdrummet.
+          Her finder du alle detaljer om holdet fordelt på fanerne
+          <em>Info</em>, <em>Filer</em>, <em>Mødegange</em>, <em>Deltagere</em> og <em>Notifikationer</em>
+          – og du kan kontakte deltagerne direkte via email, SMS eller en besked i holdrummet.
+        </p>
+
+        <div class="steps">
+
+          <!-- TRIN 1: Info-fanen -->
+          <div class="step" id="holdrum-info">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Info-fanen</h3>
+              <div class="step-detail">
+                <p>
+                  Øverst ser du grundlæggende holdoplysninger:
+                  <strong>holdnummer</strong>, <strong>navn</strong>, <strong>status</strong>,
+                  <strong>start- og slutdato</strong>, antal <strong>tilmeldinger</strong> og
+                  <strong>ledige pladser</strong>.
+                  Via knapperne øverst til højre kan du sende email/SMS til deltagerne eller redigere holdet.
+                </p>
+                <p>
+                  Nederst på fanen finder du feltet <strong>"Besked fra underviseren"</strong>,
+                  som vises for deltagerne i holdrummet.
+                  Klik på blyant-ikonet for at opdatere den.
+                </p>
+                <div class="img-wrap">
+                  <img src="holdrum_info.png" class="screenshot" alt="Info-fanen med holdoplysninger og besked-felt" />
+                </div>
+                <p class="screenshot-caption">Info-fanen – holdoplysninger og besked til deltagerne</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 2: Filer-fanen -->
+          <div class="step" id="holdrum-filer-fane">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Filer-fanen</h3>
+              <div class="step-detail">
+                <p>
+                  Under fanen <strong>Filer</strong> ser du alle filer, der er delt med holdet.
+                  Tabellen viser: <strong>titel</strong>, <strong>beskrivelse</strong>,
+                  <strong>mærkat</strong>, <strong>sektion</strong> og <strong>kategori</strong>.
+                </p>
+                <ul style="margin: 8px 0 8px 16px; font-size: 0.92rem; color: #3a4a4a;">
+                  <li>Klik på <strong>"Vedhæft Fil"</strong> for at tilføje en ny fil.</li>
+                  <li>Brug <strong>øje-ikonet</strong> til at se filen, <strong>blyanten</strong> til at redigere og <strong>skraldespanden</strong> til at slette.</li>
+                </ul>
+                <div class="img-wrap">
+                  <img src="holdrum_filer.png" class="screenshot" alt="Filer-fanen med filtabel og handlingsknapper" />
+                </div>
+                <p class="screenshot-caption">Filer-fanen – del materialer med dine deltagere</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 2b: Vedhæft fil-dialogen -->
+          <div class="step" id="holdrum-attach-file">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Vedhæft en fil</h3>
+              <div class="step-detail">
+                <p>
+                  Klik på <strong>"Vedhæft Fil"</strong> for at åbne dialogen.
+                  I filfeltet kan du enten finde en fil, du allerede har uploadet (ved at søge i feltet),
+                  eller klikke på det <strong>sorte +-ikon</strong> til højre for at uploade en ny fil fra din computer.
+                </p>
+                <div class="tip">
+                  💡 +-ikonet åbner præcis den samme uploadformular, som du finder under <strong>Filer → Upload</strong> i venstremenuen.
+                  Det er bare en genvej, så du ikke behøver at forlade holdrummet.
+                </div>
+                <p>
+                  Udfyld <strong>titel</strong> og <strong>sektion</strong> (påkrævet) –
+                  <strong>beskrivelse</strong>, <strong>mærkat</strong> og <strong>kategori</strong>
+                  er valgfrie. Klik <strong>"Gem"</strong>.
+                </p>
+                <div class="img-wrap">
+                  <img src="holdrum_attach_file.png" class="screenshot" alt="Vedhæft fil-dialogen med formularfelter" />
+                </div>
+                <p class="screenshot-caption">Vedhæft Fil-dialogen – søg i eksisterende filer eller upload ny med +-ikonet</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 3: Mødegange-fanen -->
+          <div class="step" id="holdrum-moedegange">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Mødegange-fanen</h3>
+              <div class="step-detail">
+                <p>
+                  Fanen <strong>Mødegange</strong> viser planlagte undervisningsgange.
+                  For hver mødegang ses: <strong>underviser</strong>, <strong>tidspunkt</strong>,
+                  <strong>ugedag</strong> og <strong>sted</strong>.
+                </p>
+                <div class="img-wrap">
+                  <img src="holdrum_moedegange.png" class="screenshot" alt="Mødegange-fanen med mødeplan" />
+                </div>
+                <p class="screenshot-caption">Mødegange-fanen – overblik over undervisningsgangene</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 4: Deltagere-fanen -->
+          <div class="step" id="holdrum-deltagere-fane">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Deltagere-fanen</h3>
+              <div class="step-detail">
+                <p>
+                  Under fanen <strong>Deltagere</strong> ser du alle tilmeldte på holdet.
+                  For hver deltager vises: <strong>avatar</strong>, <strong>navn</strong> og
+                  <strong>email</strong>. Klik på øje-ikonet for at åbne deltagerens profil.
+                </p>
+                <div class="img-wrap">
+                  <img src="holdrum_deltagere.png" class="screenshot" alt="Deltagere-fanen med liste over tilmeldte" />
+                </div>
+                <p class="screenshot-caption">Deltagere-fanen – hvem er tilmeldt dette hold</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 5: Notifikationer-fanen -->
+          <div class="step" id="holdrum-notifikationer">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Notifikationer-fanen</h3>
+              <div class="step-detail">
+                <p>
+                  Fanen <strong>Notifikationer</strong> indeholder en log over alle beskeder, der er
+                  sendt til holdet. For hver notifikation vises: <strong>kanal</strong> (email/SMS),
+                  <strong>emne</strong>, <strong>afsender</strong> og <strong>afsendelsesdato</strong>.
+                </p>
+                <div class="img-wrap">
+                  <img src="Holdrum_notifikationer.png" class="screenshot" alt="Notifikationer-fanen med log over sendte beskeder" />
+                </div>
+                <p class="screenshot-caption">Notifikationer-fanen – log over kommunikation med deltagerne</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 6: Send email -->
+          <div class="step" id="holdrum-send-email">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Send email til deltagere</h3>
+              <div class="step-detail">
+                <p>
+                  Klik på <strong>"Email deltagere"</strong>-knappen øverst på holdets side for at åbne
+                  email-dialogen. Udfyld:
+                </p>
+                <ul style="margin: 8px 0 8px 16px; font-size: 0.92rem; color: #3a4a4a;">
+                  <li><strong>Emne</strong> – e-mailens emnelinje</li>
+                  <li><strong>Besked</strong> – brødteksten</li>
+                  <li><strong>Send til</strong> – vælg modtagere i dropdown-menuen</li>
+                </ul>
+                <p>Klik på <strong>"Run Action"</strong> for at sende emailen.</p>
+                <div class="img-wrap">
+                  <img src="holdrum_send_email.png" class="screenshot" alt="Send email-dialog med emne, besked og modtagervalg" />
+                </div>
+                <p class="screenshot-caption">Email-dialog – send besked direkte til deltagerne</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 7: Send SMS -->
+          <div class="step" id="holdrum-send-sms">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Send SMS til deltagere</h3>
+              <div class="step-detail">
+                <p>
+                  Klik på <strong>"SMS deltagere"</strong>-knappen for at åbne SMS-dialogen.
+                  Skriv din besked, vælg modtagere, og klik på <strong>"Run Action"</strong>.
+                </p>
+                <div class="img-wrap">
+                  <img src="holdrum_send_sms.png" class="screenshot" alt="Send SMS-dialog" />
+                </div>
+                <p class="screenshot-caption">SMS-dialog – send en kort tekstbesked til deltagerne</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 8: Besked fra underviseren -->
+          <div class="step" id="holdrum-send-besked">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Besked fra underviseren</h3>
+              <div class="step-detail">
+                <p>
+                  Via <strong>blyant-ikonet</strong> på holdlisten (eller via Info-fanen) kan du
+                  redigere den besked, der vises for deltagerne i holdrummet. Skriv din besked i
+                  tekstfeltet og gem den.
+                </p>
+                <div class="tip">
+                  💡 Brug dette felt til praktiske oplysninger – f.eks. lokale, parkering eller
+                  hvad deltagerne skal medbringe til næste gang.
+                </div>
+                <div class="img-wrap">
+                  <img src="holdrum_send_text_in_holdrum.png" class="screenshot" alt="Dialog til redigering af besked fra underviseren" />
+                </div>
+                <p class="screenshot-caption">Rediger besked – vises for deltagerne i holdrummet</p>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /.steps -->
+      </div><!-- /.section-body -->
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════
+         SEKTION 4 – Deltagere
+    ════════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="deltagere" data-searchable>
+      <div class="section-header">
+        <span class="section-tag">Brugere</span>
+        <div class="section-title-row">
+          <h2>Deltagere</h2>
+          <button class="collapse-btn" aria-expanded="true" aria-controls="deltagere-body" title="Fold sektion ind/ud">
+            <span class="collapse-icon">▾</span>
+          </button>
+        </div>
+      </div>
+      <div class="section-body" id="deltagere-body">
+        <p class="section-intro">
+          Under <strong>Brugere → Deltagere</strong> finder du en samlet liste over alle
+          deltagere på dine hold. Du kan se detaljer om den enkelte deltager og tilgå
+          holdrummet fra deltagerens synsvinkel.
+        </p>
+        <div class="steps">
+
+          <!-- TRIN 1: Deltagerlisten -->
+          <div class="step" id="deltagere-liste">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Deltageroversigten</h3>
+              <div class="step-detail">
+                <p>
+                  Listen viser alle tilmeldte på dine hold. For hver deltager kan du bruge:
+                </p>
+                <ul style="margin: 8px 0 8px 16px; font-size: 0.92rem; color: #3a4a4a;">
+                  <li><strong>Øje-ikonet</strong> – åbn deltagerens detaljevisning</li>
+                  <li><strong>Blyant-ikonet</strong> – rediger deltagerens oplysninger</li>
+                  <li><strong>Fingeraftryk-ikonet</strong> – impersonér deltageren og se holdrummet fra vedkommendes synsvinkel</li>
+                </ul>
+                <div class="img-wrap">
+                  <img src="deltagere_liste.png" class="screenshot" alt="Deltageroversigten med liste og handlingsikoner" />
+                </div>
+                <p class="screenshot-caption">Deltageroversigten – alle tilmeldte med handlingsikoner</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 2: Deltagerdetaljer -->
+          <div class="step" id="deltagere-detaljer">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Deltagerens detaljevisning</h3>
+              <div class="step-detail">
+                <p>
+                  Klik på <strong>øje-ikonet</strong> for at åbne detaljerne for en enkelt deltager.
+                  Her ser du deltagerens profiloplysninger og tilknyttede hold.
+                </p>
+                <div class="tip">
+                  💡 Brug <strong>fingeraftryk-ikonet</strong> for at se holdrummet præcis, som
+                  deltageren oplever det – nyttigt til at fejlfinde eller forklare funktioner.
+                </div>
+                <div class="img-wrap">
+                  <img src="deltagere_example.png" class="screenshot" alt="Detaljevisning for én deltager" />
+                </div>
+                <p class="screenshot-caption">Deltagerdetaljer – profiloplysninger og holdtilknytning</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /.section-body -->
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════
+         SEKTION 5 – Filer
+    ════════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="filer" data-searchable>
+      <div class="section-header">
+        <span class="section-tag">Materialer</span>
+        <div class="section-title-row">
+          <h2>Filer</h2>
+          <button class="collapse-btn" aria-expanded="true" aria-controls="filer-body" title="Fold sektion ind/ud">
+            <span class="collapse-icon">▾</span>
+          </button>
+        </div>
+      </div>
+      <div class="section-body" id="filer-body">
+        <p class="section-intro">
+          Under <strong>Filer</strong> kan du uploade og dele materialer med dine hold.
+          Menuen er opdelt i tre underafsnit: <em>Filer</em>, <em>Kategorier</em> og <em>Sektioner</em>,
+          som giver dig fuld kontrol over at organisere og strukturere indholdet.
+        </p>
+        <div class="tip" style="margin: 0 0 16px 0;">
+          💡 <strong>Filer, kategorier og sektioner er fælles for alle dine hold.</strong><br>
+          Det betyder, at du opretter dem ét sted og kan tilknytte dem til lige præcis de hold, du ønsker.
+          Du møder de samme dialogbokse, uanset om du opretter noget fra <em>Filer</em>-menuen
+          eller direkte inde på et holdrum – det er den samme funktion, bare tilgængelig to steder.
+        </div>
+        <div class="steps">
+
+          <!-- TRIN 1: Filer-oversigt -->
+          <div class="step" id="filer-filer">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Filer – oversigt</h3>
+              <div class="step-detail">
+                <p>
+                  Under <strong>Filer → Filer</strong> ses alle dine uploadede dokumenter og materialer.
+                  Klik på <strong>øje-ikonet</strong> ud for en fil for at åbne den.
+                  Her kan du se, hvilke holdrum filen allerede er tilknyttet,
+                  og du kan vedhæfte den til yderligere holdrum direkte herfra med knappen <strong>"Vedhæft Holdrum"</strong>.
+                </p>
+                <div class="tip">
+                  💡 Det er den letteste måde at dele samme fil på tværs af flere hold – upload én gang, tilknyt mange steder.
+                </div>
+                <div class="img-wrap">
+                  <img src="filer_filer.png" class="screenshot" alt="Filer-oversigten med liste over uploadede filer" />
+                </div>
+                <p class="screenshot-caption">Filer-oversigten – klik på øje-ikonet for at se og tilknytte holdrum</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 2: Upload ny fil -->
+          <div class="step" id="filer-upload">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Upload en fil</h3>
+              <div class="step-detail">
+                <p>
+                  Klik på <strong>"Upload"</strong> for at tilføje en ny fil fra din computer.
+                </p>
+                <p>
+                  <strong>Sektion er påkrævet</strong> – uden en tilknyttet sektion vises filen ikke på holdrummets side.
+                  Felterne <strong>beskrivelse</strong>, <strong>mærkat</strong> og <strong>kategori</strong>
+                  er derimod valgfrie og udelukkende til din egen organisering.
+                </p>
+                <div class="img-wrap">
+                  <img src="filer_upload_ny_fil.png" class="screenshot" alt="Upload ny fil-dialogen" />
+                </div>
+                <p class="screenshot-caption">Upload-dialogen – kun titel er påkrævet</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 3: Kategorier-oversigt -->
+          <div class="step" id="filer-kategorier">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Kategorier – oversigt</h3>
+              <div class="step-detail">
+                <p>
+                  Kategorier er dit personlige bibliotekssystem. Du bestemmer selv strukturen
+                  – f.eks. efter emne, holdtype eller sæson.
+                  Klik på <strong>øje-ikonet</strong> ud for en kategori for at se alle de filer, der er tilknyttet den.
+                  Det giver et hurtigt overblik og gør det nemt at finde rundt i dine materialer.
+                </p>
+                <div class="tip">
+                  💡 Kategorier er valgfrie og kun til din egen organisering – de påvirker ikke hvad deltagerne ser.
+                </div>
+                <div class="img-wrap">
+                  <img src="filer_kategorier.png" class="screenshot" alt="Kategorioversigten" />
+                </div>
+                <p class="screenshot-caption">Kategorier – klik på øje-ikonet for at se filerne i en kategori</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 4: Opret ny kategori -->
+          <div class="step" id="filer-kategori-opret">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Opret ny kategori</h3>
+              <div class="step-detail">
+                <p>
+                  Klik på <strong>"Opret ny Kategori"</strong> og skriv et navn.
+                  Du kan gemme og oprette flere i træk med <strong>"Opret &amp; Tilføj En Anden"</strong>,
+                  eller afslutte med <strong>"Opret ny Kategori"</strong>.
+                </p>
+                <div class="img-wrap">
+                  <img src="filer_kategori_opret_ny_kategori.png" class="screenshot" alt="Dialog til oprettelse af ny kategori" />
+                </div>
+                <p class="screenshot-caption">Opret kategori – navngiv og gem</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 5: Sektioner-oversigt -->
+          <div class="step" id="filer-sektioner">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Sektioner – oversigt</h3>
+              <div class="step-detail">
+                <p>
+                  Under <strong>Filer → Sektioner</strong> opretter du sektioner, som bruges
+                  til at gruppere filer i større emner eller forløb. Oversigten viser
+                  alle sektioner med redigerings- og slettemuligheder.
+                </p>
+                <div class="img-wrap">
+                  <img src="filer_sektioner.png" class="screenshot" alt="Sektionsoversigten" />
+                </div>
+                <p class="screenshot-caption">Sektioner – strukturér materialer i forløb</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 6: Opret ny sektion -->
+          <div class="step" id="filer-sektion-opret">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Opret ny sektion</h3>
+              <div class="step-detail">
+                <p>
+                  Klik på <strong>"Opret ny Sektion"</strong> og udfyld:
+                </p>
+                <ul style="margin: 8px 0 12px 16px; font-size: 0.92rem; color: #3a4a4a;">
+                  <li><strong>Navn</strong> – påkrævet</li>
+                  <li><strong>Layout</strong> – påkrævet. Vælg, hvordan filerne præsenteres for deltagerne:
+                    <ul style="margin: 6px 0 6px 16px;">
+                      <li><em>Liste</em> – simpel tekstliste (standard)</li>
+                      <li><em>Kategori gitter</em> – viser filer grupperet i kategorier som fliser</li>
+                      <li><em>Thumbnail gitter</em> – viser filernes thumbnails som et billedgitter</li>
+                    </ul>
+                  </li>
+                  <li><strong>Automatisk skalering af thumbnail</strong> – hvis aktiveret, skaleres thumbnails til 300 px</li>
+                </ul>
+                <div class="warning">
+                  ⚠️ En fil skal have en sektion tilknyttet for at blive vist på holdrummets side. Sektion er derfor ikke valgfrit, selv om det ser sådan ud under upload.
+                </div>
+                <div class="img-wrap">
+                  <img src="filer_sektioner_opret_ny_sektion.png" class="screenshot" alt="Dialog til oprettelse af ny sektion med layout-valg" />
+                </div>
+                <p class="screenshot-caption">Opret sektion – vælg navn og layout</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- TRIN 7: Ny sektion via fil-upload -->
+          <div class="step" id="filer-sektion-via-upload">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Ny sektion via fil-upload</h3>
+              <div class="step-detail">
+                <p>
+                  Når du uploader en fil, kan du oprette en ny sektion direkte i upload-dialogen
+                  – uden at skulle gå til Sektioner-siden først.
+                  Klik på <strong>"Opret ny sektion"</strong> i dropdown-menuen under upload.
+                </p>
+                <div class="img-wrap">
+                  <img src="filer_filer_opret_ny_sektion_via_fil_upload.png" class="screenshot" alt="Opret ny sektion direkte fra fil-upload-dialogen" />
+                </div>
+                <p class="screenshot-caption">Genvej – opret en ny sektion direkte under upload</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /.section-body -->
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════
+         BRUGERREJSER
+    ════════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="brugerrejser" data-searchable>
+      <div class="section-header">
+        <span class="section-tag">Arbejdsgange</span>
+        <div class="section-title-row">
+          <h2>Typiske arbejdsgange</h2>
+          <button class="collapse-btn" aria-expanded="true" aria-controls="brugerrejser-body" title="Fold sektion ind/ud">
+            <span class="collapse-icon">▾</span>
+          </button>
+        </div>
+      </div>
+      <div class="section-body" id="brugerrejser-body">
+        <p class="section-intro">
+          Her finder du trin-for-trin-vejledninger til de mest typiske daglige opgaver –
+          sammensat på tværs af platformens funktioner.
+        </p>
+        <div class="steps">
+
+          <!-- REJSE 1 -->
+          <div class="step" id="rejse-del-fil">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Del en ny fil med dine deltagere på et hold</h3>
+              <div class="step-detail">
+                <p>Sådan uploader du en fil direkte i et holdrum, så den er synlig for tilmeldte deltagere:</p>
+                <ol class="journey-steps">
+                  <li>Gå til <strong>Holdrum</strong> i venstremenuen</li>
+                  <li>Find det relevante hold i listen og klik på <strong>øje-ikonet</strong> for at åbne holdrummet</li>
+                  <li>Klik på fanen <strong>Filer</strong></li>
+                  <li>Klik på <strong>„Vedhæft Fil“</strong></li>
+                  <li>Vælg filen fra din computer, udfyld <strong>titel</strong> og <strong>sektion</strong> (påkrævet) – beskrivelse og kategori er valgfrie</li>
+                  <li>Klik <strong>„Gem“</strong> – filen er nu synlig for deltagerne på dette hold</li>
+                </ol>
+                <div class="tip">
+                  💡 Filen vil også fremgå i den globale <strong>Filer → Filer</strong>-oversigt, så du kan administrere alle dine materialer ét sted.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- REJSE 2 -->
+          <div class="step" id="rejse-genbrug-filer">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Genbrug filer på tværs af holdrum</h3>
+              <div class="step-detail">
+                <p>
+                  En fil kan nemt tilknyttes flere holdrum. Sådan gør du:
+                </p>
+                <ol class="journey-steps">
+                  <li>Gå til <strong>Filer → Filer</strong> i venstremenuen</li>
+                  <li>Find filen og klik på <strong>øje-ikonet</strong> for at åbne den</li>
+                  <li>Scroll ned til sektionen <strong>Holdrum</strong></li>
+                  <li>Søg efter det hold, du vil tilknytte filen til, og klik <strong>"Vedhæft Holdrum"</strong></li>
+                  <li>Gentag trin 4 for hvert hold, du vil dele filen med</li>
+                </ol>
+                <div class="tip">
+                  💡 Filen uploades kun én gang – du tilknytter den bare til flere hold. Det sparer plads og holder dine materialer samlet.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- REJSE 3 -->
+          <div class="step" id="rejse-klargør-materialer">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Klargør materialer inden første mødegang</h3>
+              <div class="step-detail">
+                <p>
+                  Inden dit hold mødes første gang kan du gøre alle materialer klar, så deltagerne
+                  finder dem på holdrummet fra dag ét. Rejsen guider dig fra oprettelse af struktur
+                  til at filen er synlig.
+                </p>
+                <ol class="journey-steps">
+                  <li>Gå til <strong>Filer → Kategorier</strong> og opret eventuelt en kategori til dit hold
+                      (fx. <em>"Forårssæson 2026"</em>) – <em>valgfri, kun til din egen organisering</em></li>
+                  <li>Gå til <strong>Filer → Sektioner</strong> og opret en sektion
+                      (fx. <em>"Lektion 1"</em>) – <strong>sektion er påkrævet</strong> for at filen vises på holdrummet</li>
+                  <li>Gå til <strong>Filer → Filer</strong> og klik <strong>"Upload"</strong></li>
+                  <li>Vælg filen, udfyld titlen og vælg <strong>sektion</strong> (påkrævet) – og eventuelt <strong>kategori</strong> (valgfri) du oprettede i trin 1</li>
+                  <li>Klik <strong>"Gem"</strong></li>
+                  <li>Åbn filen (øje-ikonet) og klik <strong>"Vedhæft Holdrum"</strong> – søg dit hold frem og tilknyt det</li>
+                  <li>Filen er nu synlig for deltagerne under holdrummets <strong>Filer</strong>-fane</li>
+                </ol>
+                <div class="tip">
+                  💡 Opret strukturen (kategorier og sektioner) én gang i starten af sæsonen – så er du klar til hurtigt at uploade nye materialer løbende.
+                </div>
+                <div class="warning">
+                  ⚠️ Glem ikke sektionen – filer uden tilknyttet sektion vises <strong>ikke</strong> for deltagerne på holdrummet.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- REJSE 4 -->
+          <div class="step" id="rejse-opdater-dokument">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Opdater et dokument med en ny version</h3>
+              <div class="step-detail">
+                <p>
+                  Mit FOF har ikke en indbygget versionshistorik-funktion.
+                  Skal du erstatte et dokument med en nyere udgave, gøres det i to skridt:
+                  slet den gamle fil og upload den nye med samme indstillinger.
+                </p>
+                <ol class="journey-steps">
+                  <li>Gå til <strong>Filer → Filer</strong> og find den fil, du vil erstatte</li>
+                  <li>Klik på øje-ikonet for at åbne filen – notér hvilke <strong>holdrum</strong>
+                      og <strong>sektion</strong> der er tilknyttet (og <strong>kategori</strong>, hvis brugt)</li>
+                  <li>Slet den gamle fil (papirkurv-ikonet) – bekræft sletningen</li>
+                  <li>Klik <strong>"Upload"</strong> og vælg den nye version fra din computer</li>
+                  <li>Udfyld titel og sektion identisk med den gamle fil (og kategori, hvis den var brugt)</li>
+                  <li>Klik <strong>"Gem"</strong>, åbn den nye fil og klik <strong>"Vedhæft Holdrum"</strong>
+                      for hvert af de hold, du noterede i trin 2</li>
+                </ol>
+                <div class="tip">
+                  💡 Brug fx. versionsnummer i filnavnet – <em>"program-lektion1-v2.pdf"</em> – så er det let at holde styr på, hvad der er nyeste udgave.
+                </div>
+                <div class="warning">
+                  ⚠️ Husk at genvedhæfte de holdrum, som den gamle fil var tilknyttet – den nye fil starter uden tilknytninger.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- REJSE 5: Onboarding -->
+          <div class="step" id="rejse-onboarding">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Førstegangsbrug: kom i gang som underviser</h3>
+              <div class="step-detail">
+                <p>
+                  Er du ny på Mit FOF? Denne rejse tager dig fra det allerførste login
+                  til du er klar som aktiv underviser med materialer klar til dine deltagere.
+                </p>
+                <ol class="journey-steps">
+                  <li><strong>Log ind:</strong> Gå til <strong>mit.fof.dk</strong>, indtast din e-mail og åbn det énganglink du modtager – se <a href="#login">Login-sektionen</a> for detaljer</li>
+                  <li><strong>Bliv fortrolig med forsiden:</strong> Du lander på forsiden med en oversigt over dine aktive hold – se <a href="#forside">Forsiden</a></li>
+                  <li><strong>Åbn dit første holdrum:</strong> Gå til <strong>Holdrum</strong> i venstremenuen og klik øje-ikonet ud for dit hold</li>
+                  <li><strong>Udforsk fanerne:</strong> Klik dig igennem <em>Info</em>, <em>Filer</em>, <em>Mødegange</em> og <em>Deltagere</em> – og se hvad der allerede er sat op</li>
+                  <li><strong>Opret struktur til materialer:</strong> Gå til <strong>Filer → Sektioner</strong> og opret mindst én sektion (påkrævet). Kategorier er valgfrie og kan oprettes under <strong>Filer → Kategorier</strong> efter behov</li>
+                  <li><strong>Upload dit første materiale:</strong> Gå til <strong>Filer → Filer</strong>, klik <strong>"Upload"</strong>, vælg en fil og tilknyt <strong>sektion</strong> (påkrævet) – kategori er valgfri</li>
+                  <li><strong>Del med holdrummet:</strong> Åbn filen (øje-ikonet) og klik <strong>"Vedhæft Holdrum"</strong> – søg dit hold frem og gem</li>
+                  <li><strong>Tjek resultatet:</strong> Gå tilbage til holdrummet og klik på fanen <strong>Filer</strong> – din fil bør nu være synlig, præcis som deltagerne ser den</li>
+                </ol>
+                <div class="tip">
+                  💡 Brug de øvrige brugerrejser herfra som opslagsværk til specifikke opgaver, fx. <a href="#rejse-genbrug-filer">genbrug af filer på tværs af hold</a> eller <a href="#rejse-opdater-dokument">opdatering af et dokument</a>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /.section-body -->
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════
+         FAQ
+    ════════════════════════════════════════════════════════════ -->
+    <section class="guide-section" id="faq" data-searchable>
+      <div class="section-header">
+        <span class="section-tag">FAQ</span>
+        <div class="section-title-row">
+          <h2>Ofte stillede spørgsmål</h2>
+          <button class="collapse-btn" aria-expanded="true" aria-controls="faq-body" title="Fold sektion ind/ud">
+            <span class="collapse-icon">▾</span>
+          </button>
+        </div>
+      </div>
+      <div class="section-body" id="faq-body">
+        <div class="steps">
+
+          <!-- FAQ 1 -->
+          <div class="step" id="faq-sms">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Kan jeg sende SMS til mine deltagere?</h3>
+              <div class="step-detail">
+                <p>
+                  SMS-funktionen er tilgængelig i Mit FOF, men den er <strong>ikke aktiveret for alle skoler</strong>.
+                  Hvis du ikke kan sende SMS, er funktionen sandsynligvis ikke opsat på din skole.
+                </p>
+                <div class="warning">
+                  ⚠️ Kontakt din skole eller administrator for at høre, om SMS-udsendelse er en mulighed for jer.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- FAQ 2 -->
+          <div class="step" id="faq-email-noreply">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Kan deltagerne svare på e-mails fra platformen?</h3>
+              <div class="step-detail">
+                <p>
+                  Nej. E-mails sendt via Mit FOF afsendes fra en <strong>no-reply-adresse</strong>,
+                  og deltagerne kan derfor ikke svare direkte på dem.
+                  Funktionen er tiltænkt <strong>envejskommunikation</strong> –
+                  f.eks. påmindelser, praktiske oplysninger og vigtige beskeder.
+                </p>
+                <div class="tip">
+                  💡 Hvis du har brug for dialog med deltagerne, så angiv din egen e-mailadresse i beskedteksten, så de ved, hvem de kan kontakte.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- FAQ 3 -->
+          <div class="step" id="faq-fil-flere-holdrum">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Hvordan tilføjer jeg en fil til flere holdrum?</h3>
+              <div class="step-detail">
+                <p>
+                  Gå til <strong>Filer → Filer</strong>, klik på <strong>øje-ikonet</strong> ud for filen
+                  og scroll ned til sektionen <strong>Holdrum</strong>.
+                  Søg efter det hold, du vil tilknytte, og klik <strong>"Vedhæft Holdrum"</strong>.
+                  Gentag for hvert hold, du vil dele filen med.
+                </p>
+                <div class="tip">
+                  💡 Du kan også vedhæfte filen inde fra holdets Filer-fane – men "Filer → Filer"-metoden er hurtigst, når du skal tilknytte samme fil til mange hold på én gang.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- FAQ 4 -->
+          <div class="step" id="faq-deltager-hold">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Hvordan ser jeg, hvilke hold en deltager er på?</h3>
+              <div class="step-detail">
+                <p>
+                  Gå til <strong>Brugere → Deltagere</strong> og klik på
+                  <strong>øje-ikonet</strong> ud for deltageren.
+                  I detaljevisningen kan du se deltagerens profil og de hold, vedkommende er tilmeldt.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- FAQ 5 -->
+          <div class="step" id="faq-tilmeldte">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Hvordan ser jeg, hvor mange tilmeldte jeg har på mit hold?</h3>
+              <div class="step-detail">
+                <p>
+                  Gå til <strong>Holdrum</strong> og klik på <strong>øje-ikonet</strong> ud for holdet.
+                  På <strong>Info-fanen</strong> vises antal tilmeldinger og antal ledige pladser direkte
+                  under holdoplysningerne.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="step-divider" />
+
+          <!-- FAQ 6 -->
+          <div class="step" id="faq-filstoerrelse">
+            <div class="step-number"></div>
+            <div class="step-body">
+              <h3>Er der en grænse for, hvor store filer jeg må uploade?</h3>
+              <div class="step-detail">
+                <p>
+                  Der er ikke sat en fast grænse for filstørrelse.
+                  Vi anbefaler dog at <strong>komprimere PDF’er og andre store filer</strong>
+                  inden upload, så de ikke er unødigt tunge at åbne for deltagerne.
+                </p>
+                <div class="tip">
+                  💡 De fleste PDF-læsere og online værktøjer (f.eks. Smallpdf eller ILovePDF) kan reducere filstørrelsen markant uden synligt kvalitetstab.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /.section-body -->
+    </section>
+
+  </main>
+</div><!-- /.layout -->
+
+<!-- ── Mobile sidebar backdrop ──────────────────────────────────────── -->
+<div id="sidebar-backdrop" aria-hidden="true"></div>
+
+<!-- ── Scroll-to-top FAB ────────────────────────────────────────────── -->
+<button id="scroll-top" aria-label="Gå til toppen" title="Gå til toppen">&#8679;</button>
+
+<!-- Lightbox overlay -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Forstørret billede">
+  <button id="lightbox-close" aria-label="Luk">&times;</button>
+  <div id="lightbox-content"></div>
+  <span id="lightbox-caption"></span>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     JAVASCRIPT – Søgning + aktiv TOC-markering
+═══════════════════════════════════════════════════════════════════ -->
+<script>
+  // ── Live search ────────────────────────────────────────────────────
+  const searchInput = document.getElementById('search-input');
+  const sections    = document.querySelectorAll('[data-searchable]');
+  const noResults   = document.getElementById('no-results');
+
+  function escapeRegex(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function clearHighlights(el) {
+    el.querySelectorAll('mark.hl').forEach(m => m.replaceWith(m.textContent));
+    el.normalize();
+  }
+
+  function highlightText(el, regex) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const parent = node.parentElement;
+      if (!parent || ['SCRIPT','STYLE','INPUT'].includes(parent.tagName)) continue;
+      nodes.push(node);
+    }
+    nodes.forEach(node => {
+      const text = node.textContent;
+      if (!regex.test(text)) return;
+      regex.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0, m;
+      while ((m = regex.exec(text)) !== null) {
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const mark = document.createElement('mark');
+        mark.className = 'hl';
+        mark.textContent = m[0];
+        frag.appendChild(mark);
+        last = m.index + m[0].length;
+      }
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim();
+    let visible = 0;
+    sections.forEach(section => {
+      clearHighlights(section);
+      if (!q) {
+        section.classList.remove('hidden');
+        // Restore collapsed state if previously collapsed
+        visible++;
+        return;
+      }
+      if (section.textContent.toLowerCase().includes(q.toLowerCase())) {
+        section.classList.remove('hidden');
+        // Auto-expand section so highlighted content is visible
+        section.classList.remove('collapsed');
+        updateCollapseBtn(section, true);
+        highlightText(section, new RegExp(escapeRegex(q), 'gi'));
+        visible++;
+      } else {
+        section.classList.add('hidden');
+      }
+    });
+    noResults.style.display = (q && visible === 0) ? 'block' : 'none';
+  });
+
+  // ── Collapsible sections ───────────────────────────────────────────
+  function updateCollapseBtn(section, expanded) {
+    const btn = section.querySelector('.collapse-btn');
+    if (!btn) return;
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  }
+
+  document.querySelectorAll('.collapse-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const section = btn.closest('.guide-section');
+      const isCollapsed = section.classList.toggle('collapsed');
+      updateCollapseBtn(section, !isCollapsed);
+    });
+  });
+
+  // ── Expand / collapse all ──────────────────────────────────────────
+  const expandAllBtn = document.getElementById('expand-all-btn');
+  let allExpanded = true;
+
+  expandAllBtn.addEventListener('click', () => {
+    allExpanded = !allExpanded;
+    sections.forEach(s => {
+      s.classList.toggle('collapsed', !allExpanded);
+      updateCollapseBtn(s, allExpanded);
+    });
+    expandAllBtn.textContent = allExpanded ? 'Fold alle ind' : 'Fold alle ud';
+    expandAllBtn.classList.toggle('active', !allExpanded);
+  });
+
+  // ── TOC collapsible groups ─────────────────────────────────────────
+  document.querySelectorAll('.toc-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const group = btn.closest('.toc-group');
+      const isOpen = group.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+    });
+  });
+
+  // ── Active TOC link on scroll ──────────────────────────────────────
+  const tocLinks = document.querySelectorAll('.toc-list a');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        let activeLink = null;
+        tocLinks.forEach(a => {
+          const isActive = a.getAttribute('href') === '#' + id;
+          a.classList.toggle('active', isActive);
+          if (isActive) activeLink = a;
+        });
+        if (activeLink) {
+          const group = activeLink.closest('.toc-group');
+          // Update has-active-child on all groups
+          document.querySelectorAll('.toc-group').forEach(g =>
+            g.classList.toggle('has-active-child', g === group)
+          );
+          // Auto-expand the active group if not already open
+          if (group && !group.classList.contains('open')) {
+            group.classList.add('open');
+            const btn = group.querySelector('.toc-toggle');
+            if (btn) btn.setAttribute('aria-expanded', 'true');
+          }
+        }
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  document.querySelectorAll('[id]').forEach(el => observer.observe(el));
+
+  // ── Lightbox ───────────────────────────────────────────────────
+  const lightbox     = document.getElementById('lightbox');
+  const lbContent    = document.getElementById('lightbox-content');
+  const lbCaption    = document.getElementById('lightbox-caption');
+  const lbClose      = document.getElementById('lightbox-close');
+
+  function openLightbox(img) {
+    lbContent.innerHTML = '';
+
+    const wrap = img.closest('.img-wrap');
+    if (wrap) {
+      // Klon hele img-wrap inkl. pins og highlights
+      const clone = wrap.cloneNode(true);
+      lbContent.appendChild(clone);
+    } else {
+      // Simpelt billede uden annotations
+      const cloneImg = img.cloneNode();
+      lbContent.appendChild(cloneImg);
+    }
+
+    // Caption: find nærmeste .screenshot-caption eller brug alt-tekst
+    const capEl = img.closest('.step-detail, .section-body')
+                     ?.querySelector('.screenshot-caption');
+    lbCaption.textContent = capEl ? capEl.textContent.trim() : img.alt;
+
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lbClose.focus();
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+    lbContent.innerHTML = '';
+  }
+
+  // Attach click to all current and future screenshots via delegation
+  document.addEventListener('click', e => {
+    const img = e.target.closest('.screenshot');
+    if (img) { e.stopPropagation(); openLightbox(img); }
+  });
+
+  // Close on backdrop click, close button, or ESC
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  lbClose.addEventListener('click', closeLightbox);
+
+  // ── Scroll-to-top FAB ───────────────────────────────────────────────────
+  const scrollTopBtn = document.getElementById('scroll-top');
+  window.addEventListener('scroll', () => {
+    scrollTopBtn.classList.toggle('visible', window.scrollY > 380);
+  }, { passive: true });
+  scrollTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // ── Mobile sidebar drawer (hamburger) ────────────────────────────────────
+  const navToggle  = document.getElementById('nav-toggle');
+  const sidebarEl  = document.getElementById('sidebar');
+  const backdropEl = document.getElementById('sidebar-backdrop');
+
+  function openSidebar() {
+    document.body.classList.add('nav-open');
+    navToggle.setAttribute('aria-expanded', 'true');
+  }
+  function closeSidebar() {
+    document.body.classList.remove('nav-open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  navToggle.addEventListener('click', () => {
+    document.body.classList.contains('nav-open') ? closeSidebar() : openSidebar();
+  });
+  backdropEl.addEventListener('click', closeSidebar);
+
+  // Luk sidebar ved link-klik på mobil
+  sidebarEl.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => { if (window.innerWidth <= 768) closeSidebar(); });
+  });
+
+  // Escape lukker sidebar ELLER lightbox (ikke begge på én gang)
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (document.body.classList.contains('nav-open')) { closeSidebar(); return; }
+    if (lightbox.classList.contains('open')) closeLightbox();
+  });
+
+  // ── Sektionsnavigation (klikér dig frem – én sektion ad gangen) ──────────────
+  const allGuide       = Array.from(document.querySelectorAll('.guide-section'));
+  const sectionTitleEl = document.getElementById('section-title-bar');
+  const sectionBackEl  = document.getElementById('section-back');
+
+  function activateSection(id, openGroup = true) {
+    allGuide.forEach(s => s.classList.remove('sec-active'));
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    // Sub-anchor: find forældre-guide-section
+    const section = target.classList.contains('guide-section')
+      ? target
+      : target.closest('.guide-section');
+    if (!section) return;
+
+    const sectionId = section.id;
+    section.classList.add('sec-active');
+    document.body.classList.add('sec-nav');
+    document.body.classList.remove('at-home');
+    sectionBackEl.setAttribute('aria-hidden', 'false');
+
+    // Titel i tilbageknap-bar
+    const heading = section.querySelector('h2');
+    const headingText = heading ? heading.textContent.replace(/^\d+\.?\s*/, '').trim() : '';
+    if (sectionTitleEl) sectionTitleEl.textContent = headingText;
+
+    // Opdater aktiv TOC-link
+    document.querySelectorAll('#sidebar a').forEach(a => {
+      const href = a.getAttribute('href').slice(1);
+      a.classList.toggle('active', href === id || href === sectionId);
+    });
+    // Opdater has-active-child + åbn gruppe hvis openGroup
+    document.querySelectorAll('.toc-group').forEach(g => {
+      const has = !!g.querySelector('a[href="#' + sectionId + '"]') || !!g.querySelector('a[href="#' + id + '"]');
+      g.classList.toggle('has-active-child', has);
+      if (openGroup && has && !g.classList.contains('open')) {
+        g.classList.add('open');
+        const btn = g.querySelector('.toc-toggle');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    // Scroll: sub-anchor scroller ned til det specifikke element
+    if (section !== target) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function goHome() {
+    allGuide.forEach(s => s.classList.remove('sec-active'));
+    document.body.classList.add('sec-nav', 'at-home');
+    sectionBackEl.setAttribute('aria-hidden', 'true');
+    if (sectionTitleEl) sectionTitleEl.textContent = '';
+    document.querySelectorAll('#sidebar a').forEach(a => a.classList.remove('active'));
+    document.querySelectorAll('.toc-group').forEach(g => g.classList.remove('has-active-child'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Start i home-mode
+  document.body.classList.add('sec-nav', 'at-home');
+
+  // Intercept alle sidebar-links
+  document.querySelectorAll('#sidebar a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const id = link.getAttribute('href').slice(1);
+      if (id === 'intro' || link.id === 'toc-home-link') {
+        goHome();
+      } else {
+        // Klik på gruppe-header: toggle sub-listen og navigér (uden auto-åbning)
+        const isGroupHeader = !!link.closest('.toc-group-header');
+        const group = link.closest('.toc-group');
+        if (isGroupHeader && group) {
+          const willBeOpen = !group.classList.contains('open');
+          group.classList.toggle('open');
+          const toggleBtn = group.querySelector('.toc-toggle');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(willBeOpen));
+          activateSection(id, false);
+        } else {
+          activateSection(id);
+        }
+      }
+      if (window.innerWidth <= 768) closeSidebar();
+    });
+  });
+
+  // Intercept intro-card chips
+  document.querySelectorAll('.intro-chip').forEach(chip => {
+    chip.addEventListener('click', e => {
+      e.preventDefault();
+      const id = chip.getAttribute('href').slice(1);
+      if (id && id !== 'intro') activateSection(id);
+    });
+  });
+
+  // '&#8592; Oversigt'-knap
+  document.getElementById('back-home-btn').addEventListener('click', goHome);
+
+  // URL-hash ved sideindlæsning (f.eks. link udefra med #holdrum)
+  if (window.location.hash) {
+    const hid = window.location.hash.slice(1);
+    if (hid && hid !== 'intro') activateSection(hid);
+  }
+
+  // Søgning: deaktiver section-nav, så search viser alt
+  const searchBanner = document.getElementById('search-banner');
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim();
+    if (q) {
+      document.body.classList.remove('sec-nav', 'at-home');
+      searchBanner.classList.add('visible');
+    } else {
+      searchBanner.classList.remove('visible');
+      goHome();
+    }
+  });
+</script>
+
+</body>
+</html>
